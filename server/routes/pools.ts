@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { db, schema } from "../db/index.js";
-import { eq, and, sql, desc, gte, lte, ilike, ne } from "drizzle-orm";
+import { eq, and, sql, desc, gte, lte, ilike, ne, inArray } from "drizzle-orm";
+import { LAUNCH_CITY, LIVE_CATEGORY_IDS, isLiveCategory } from "../config/launch.js";
 import { requireAuth, optionalAuth } from "../middleware/auth.js";
 import { z } from "zod";
 import { validate } from "../middleware/validate.js";
@@ -9,9 +10,10 @@ const router = Router();
 
 const createPoolSchema = z.object({
   title: z.string().min(3).max(200),
-  category: z.string(),
+  category: z.string().refine(isLiveCategory, { message: "This category isn't live yet" }),
   emoji: z.string(),
-  city: z.string(),
+  // Launch is Bhopal-only. Whatever the client sends, the pool is created in LAUNCH_CITY.
+  city: z.string().optional().transform(() => LAUNCH_CITY),
   area: z.string(),
   venue: z.string().optional().default(""),
   description: z.string().optional().default(""),
@@ -48,6 +50,7 @@ router.get("/", optionalAuth, async (req, res) => {
 
     const conditions = [
       ne(schema.pools.status, "cancelled"),
+      inArray(schema.pools.category, [...LIVE_CATEGORY_IDS]),
       ...(city ? [eq(schema.pools.city, city)] : []),
       ...(category && category !== "all" ? [eq(schema.pools.category, category)] : []),
       ...(status ? [eq(schema.pools.status, status as any)] : []),

@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { MapPin, Clock } from "lucide-react";
 import { resolvePoolTheme } from "@/lib/poolThemes";
 import type { Pool } from "@/types";
+import { CATEGORY_EMOJIS } from "@/constants";
 
 function formatEventTime(iso: string): { dateLabel: string; timeLabel: string } {
   const d = new Date(iso);
@@ -52,7 +53,7 @@ export function EventCard({ pool }: { pool: Pool }) {
             className="text-3xl leading-none select-none"
             style={{ color: theme.foreground }}
           >
-            {pool.emoji || pool.category.charAt(0).toUpperCase()}
+            {CATEGORY_EMOJIS[pool.category] || pool.emoji || pool.category.charAt(0).toUpperCase()}
           </span>
         </div>
 

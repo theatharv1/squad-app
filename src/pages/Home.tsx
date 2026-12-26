@@ -1,15 +1,14 @@
-import { useState, useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Bell,
-  ChevronDown,
+  MapPin,
   Plus,
   Activity,
   ChevronRight,
 } from "lucide-react";
-import { CATEGORIES, CITIES } from "@/constants";
-import { getCity, setCity as saveCity } from "@/lib/storage";
+import { LIVE_CATEGORIES, LAUNCH_CITY } from "@/constants";
 import { usePools } from "@/hooks/usePools";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useAuth } from "@/contexts/AuthContext";
@@ -18,9 +17,7 @@ import { EventCard } from "@/components/EventCard";
 import { MapView } from "@/components/MapView";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { MobileFrame } from "@/components/layout/MobileFrame";
-import { JoinTicker } from "@/components/JoinTicker";
-import { TravelerToggle } from "@/components/TravelerToggle";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { ComingToBhopal } from "@/components/ComingToBhopal";
 import { trackOpen, getTimeContext } from "@/lib/engagement";
 
 // Activity category icons — emoji-based for now, matching each CATEGORIES entry.
@@ -40,8 +37,7 @@ const CATEGORY_EMOJIS: Record<string, string> = {
 
 const Home = () => {
   const { user } = useAuth();
-  const [city, setLocalCity] = useState(getCity());
-  const [citySheetOpen, setCitySheetOpen] = useState(false);
+  const city = LAUNCH_CITY;
   const navigate = useNavigate();
 
   const { data: allPools = [], isLoading } = usePools({ city });
@@ -49,12 +45,6 @@ const Home = () => {
   const unreadCount = notifData?.unreadCount || 0;
 
   useEffect(() => { trackOpen(); }, []);
-
-  const handleCityChange = (c: string) => {
-    setLocalCity(c);
-    saveCity(c);
-    setCitySheetOpen(false);
-  };
 
   const ctx = useMemo(() => getTimeContext(), []);
 
@@ -93,41 +83,12 @@ const Home = () => {
                 {ctx.greeting}, {user?.name?.split(" ")[0] || "there"}
               </div>
 
-              <Sheet open={citySheetOpen} onOpenChange={setCitySheetOpen}>
-                <SheetTrigger asChild>
-                  <button className="flex items-center gap-0.5 mt-0.5 group">
-                    <span className="text-[11px] text-muted-foreground truncate">
-                      {city}
-                    </span>
-                    <ChevronDown
-                      size={12}
-                      className="text-muted-foreground shrink-0 group-hover:translate-y-0.5 transition-transform"
-                    />
-                  </button>
-                </SheetTrigger>
-                <SheetContent side="bottom" className="bg-background border-t border-white/10 rounded-t-3xl">
-                  <SheetHeader>
-                    <SheetTitle className="font-display text-2xl text-left">Pick your city</SheetTitle>
-                  </SheetHeader>
-                  <TravelerToggle city={city} />
-                  <div className="grid grid-cols-2 gap-2.5 pb-6">
-                    {CITIES.map((c) => (
-                      <motion.button
-                        key={c}
-                        whileTap={{ scale: 0.97 }}
-                        onClick={() => handleCityChange(c)}
-                        className={`py-3.5 rounded-2xl font-display font-bold text-sm transition-all ${
-                          city === c
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-white/[0.04] border border-white/10 text-foreground"
-                        }`}
-                      >
-                        {c}
-                      </motion.button>
-                    ))}
-                  </div>
-                </SheetContent>
-              </Sheet>
+              <div className="flex items-center gap-1 mt-0.5">
+                <MapPin size={11} className="text-primary shrink-0" />
+                <span className="text-[11px] text-muted-foreground truncate">
+                  {city} · more cities soon
+                </span>
+              </div>
             </div>
 
             {/* Action icons — permanent like Luma */}
@@ -261,7 +222,7 @@ const Home = () => {
 
           <div className="overflow-x-auto px-4 scrollbar-hide">
             <div className="flex gap-2.5 pb-1">
-              {CATEGORIES.map((cat, i) => (
+              {LIVE_CATEGORIES.map((cat, i) => (
                 <motion.button
                   key={cat.id}
                   initial={{ opacity: 0, y: 10 }}
@@ -281,6 +242,16 @@ const Home = () => {
               ))}
             </div>
           </div>
+        </motion.div>
+
+        {/* ─── Coming to Bhopal: vote for the next category ─── */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.18, type: "spring", stiffness: 400, damping: 30 }}
+          className="mt-5 px-4"
+        >
+          <ComingToBhopal />
         </motion.div>
 
         {/* ─── Map section (MIGO Maps style) ─── */}
@@ -340,7 +311,6 @@ const Home = () => {
         )}
 
         <BottomNav />
-        <JoinTicker pools={allPools} />
       </div>
     </MobileFrame>
   );

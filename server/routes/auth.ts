@@ -6,6 +6,7 @@ import { eq, and } from "drizzle-orm";
 import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from "../utils/jwt.js";
 import { validate } from "../middleware/validate.js";
 import { requireAuth } from "../middleware/auth.js";
+import { LAUNCH_CITY } from "../config/launch.js";
 
 const router = Router();
 
@@ -14,7 +15,8 @@ const registerSchema = z.object({
   username: z.string().min(3).max(50).regex(/^[a-zA-Z0-9_]+$/),
   email: z.string().email(),
   password: z.string().min(6),
-  city: z.string().min(2),
+  // Launch is Bhopal-only; any city sent by older clients is ignored.
+  city: z.string().optional().transform(() => LAUNCH_CITY),
 });
 
 const loginSchema = z.object({

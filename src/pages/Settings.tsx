@@ -2,12 +2,10 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, ChevronRight, LogOut, Trash2, Moon, Sun } from "lucide-react";
-import { CITIES } from "@/constants";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
-import { getCity, setCity as saveCity, getSettings, saveSetting } from "@/lib/storage";
+import { getCity, getSettings, saveSetting } from "@/lib/storage";
 import { MobileFrame } from "@/components/layout/MobileFrame";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { toast } from "sonner";
 
 const Settings = () => {
@@ -15,8 +13,7 @@ const Settings = () => {
   const { user, logout, deleteAccount, isAdmin } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [settings, setSettings] = useState(getSettings());
-  const [currentCity, setCurrentCity] = useState(getCity());
-  const [citySheet, setCitySheet] = useState(false);
+  const currentCity = getCity();
 
   const toggle = (key: string) => {
     const val = !settings[key];
@@ -24,7 +21,6 @@ const Settings = () => {
     setSettings(prev => ({ ...prev, [key]: val }));
   };
 
-  const handleCityChange = (c: string) => { setCurrentCity(c); saveCity(c); setCitySheet(false); };
 
   const handleLogout = async () => { await logout(); toast.success("Logged out"); navigate("/login"); };
   const handleDelete = async () => {
@@ -113,34 +109,7 @@ const Settings = () => {
 
           <SectionLabel>// Account</SectionLabel>
           <SettingRow label="Phone number" right={<span className="text-xs font-mono text-muted-foreground">{user?.phone || "Not set"}</span>} />
-          <Sheet open={citySheet} onOpenChange={setCitySheet}>
-            <SheetTrigger asChild>
-              <div>
-                <SettingRow label="Change city" right={<span className="text-xs font-mono text-primary">{currentCity}</span>} />
-              </div>
-            </SheetTrigger>
-            <SheetContent side="bottom" className="glass-strong border-t border-white/10 rounded-t-3xl">
-              <SheetHeader>
-                <SheetTitle className="font-display text-2xl text-left">Pick city</SheetTitle>
-              </SheetHeader>
-              <div className="grid grid-cols-2 gap-2.5 mt-5 pb-6">
-                {CITIES.map(c => (
-                  <motion.button
-                    key={c}
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => handleCityChange(c)}
-                    className={`py-4 rounded-2xl font-display font-bold text-sm transition-all ${
-                      currentCity === c
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-white/[0.04] border border-white/10 text-foreground"
-                    }`}
-                  >
-                    {c}
-                  </motion.button>
-                ))}
-              </div>
-            </SheetContent>
-          </Sheet>
+          <SettingRow label="City" right={<span className="text-xs font-mono text-primary">{currentCity} · more soon</span>} />
           {isAdmin && (
             <SettingRow
               label="Admin dashboard"

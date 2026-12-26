@@ -1,3 +1,5 @@
+import { LAUNCH_CITY } from "@/constants";
+
 // Local preferences only — all user data now comes from the API
 
 const STORAGE_KEYS = {
@@ -8,12 +10,14 @@ const STORAGE_KEYS = {
   SETTINGS: "squad_settings",
 } as const;
 
+// Launch is Bhopal-only. Older installs may have another city saved,
+// so always hand back the launch city.
 export function getCity(): string {
-  return localStorage.getItem(STORAGE_KEYS.CITY) || "Bhopal";
+  return LAUNCH_CITY;
 }
 
-export function setCity(city: string) {
-  localStorage.setItem(STORAGE_KEYS.CITY, city);
+export function setCity(_city: string) {
+  localStorage.setItem(STORAGE_KEYS.CITY, LAUNCH_CITY);
 }
 
 // ─── Traveler mode (visiting another city) ─────────────────────────────

@@ -4,13 +4,15 @@ import { eq, and, ilike, sql, desc, ne } from "drizzle-orm";
 import { requireAuth, optionalAuth } from "../middleware/auth.js";
 import { z } from "zod";
 import { validate } from "../middleware/validate.js";
+import { LAUNCH_CITY } from "../config/launch.js";
 
 const router = Router();
 
 const updateProfileSchema = z.object({
   name: z.string().min(2).max(100).optional(),
   bio: z.string().max(500).optional(),
-  city: z.string().optional(),
+  // Launch is Bhopal-only; if a city is sent at all, it is pinned to LAUNCH_CITY.
+  city: z.string().optional().transform((c) => (c === undefined ? undefined : LAUNCH_CITY)),
   sportsPlayed: z.array(z.string()).optional(),
   avatarUrl: z.string().url().optional(),
   phone: z.string().optional(),
