@@ -227,6 +227,17 @@ export const refreshTokens = pgTable("refresh_tokens", {
   index("refresh_tokens_token_idx").on(t.token),
 ]);
 
+// ── Category Votes (coming-soon categories) ───────────
+export const categoryVotes = pgTable("category_votes", {
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  category: varchar("category", { length: 50 }).notNull(),
+  city: varchar("city", { length: 50 }).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => [
+  primaryKey({ columns: [t.userId, t.category, t.city] }),
+  index("category_votes_city_cat_idx").on(t.city, t.category),
+]);
+
 // ── Relations ──────────────────────────────────────────
 export const usersRelations = relations(users, ({ many }) => ({
   hostedPools: many(pools),

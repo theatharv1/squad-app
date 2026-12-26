@@ -1,4 +1,6 @@
-export const CITIES = ["Bhopal", "Indore", "Pune", "Bangalore", "Jaipur", "Mumbai", "Delhi", "Hyderabad", "Surat", "Nagpur"];
+// Launch scope: Bhopal only. Keep in sync with server/config/launch.ts.
+export const LAUNCH_CITY = "Bhopal";
+export const CITIES = [LAUNCH_CITY];
 
 export const CATEGORIES = [
   { id: "football", label: "Football", icon: "football" },
@@ -13,6 +15,18 @@ export const CATEGORIES = [
   { id: "hiking", label: "Hiking", icon: "mountain" },
   { id: "gaming", label: "Gaming", icon: "gamepad" },
 ];
+
+export const CATEGORY_EMOJIS: Record<string, string> = {
+  football: "⚽", badminton: "🏸", cricket: "🏏", basketball: "🏀", tennis: "🎾",
+  travel: "✈️", party: "🎶", running: "🏃", cycling: "🚴", hiking: "🏔️", gaming: "🎮",
+};
+
+// Live at launch. Everything else in CATEGORIES sits in "Coming to Bhopal"
+// and gets opened up based on real votes. CATEGORIES stays complete so older
+// pools and profile interests still resolve their labels.
+export const LIVE_CATEGORY_IDS = ["football", "cricket", "badminton", "running", "gaming"];
+export const LIVE_CATEGORIES = CATEGORIES.filter((c) => LIVE_CATEGORY_IDS.includes(c.id));
+export const UPCOMING_CATEGORIES = CATEGORIES.filter((c) => !LIVE_CATEGORY_IDS.includes(c.id));
 
 // In native app (Capacitor), there's no Vite proxy — use full backend URL
 // For dev: empty string (Vite proxy handles /api)

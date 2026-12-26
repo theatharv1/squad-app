@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, X, ArrowRight, Calendar, MapPin, Users, Trophy, Sparkles, Shirt, Palette } from "lucide-react";
-import { CATEGORIES, CITIES } from "@/constants";
+import { CATEGORY_EMOJIS, LIVE_CATEGORIES } from "@/constants";
 import { getCity } from "@/lib/storage";
 import { useCreatePool } from "@/hooks/usePools";
 import { MobileFrame } from "@/components/layout/MobileFrame";
@@ -107,7 +107,7 @@ const CreatePool = () => {
   const [tags, setTags] = useState<string[]>([]);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
-  const [city, setCity] = useState(getCity());
+  const city = getCity();
   const [area, setArea] = useState("");
   const [venue, setVenue] = useState("");
   const [spots, setSpots] = useState(6);
@@ -142,7 +142,6 @@ const CreatePool = () => {
 
   const handlePublish = async () => {
     setPublishing(true);
-    const cat = CATEGORIES.find(c => c.id === category);
 
     const now = new Date();
     let scheduledDate = new Date(now);
@@ -170,7 +169,7 @@ const CreatePool = () => {
 
     try {
       const result = await createPool.mutateAsync({
-        title, category, emoji: cat?.label || "Activity",
+        title, category, emoji: CATEGORY_EMOJIS[category] || "✨",
         city, area, venue, description, tags: enrichedTags, skillLevel,
         scheduledTime: scheduledDate.toISOString(),
         spotsTotal: spots,
@@ -248,7 +247,7 @@ const CreatePool = () => {
                 <p className="text-sm text-muted-foreground font-mono uppercase tracking-wider mt-2">what's the activity</p>
 
                 <div className="grid grid-cols-2 gap-3 mt-6">
-                  {CATEGORIES.map((cat, i) => (
+                  {LIVE_CATEGORIES.map((cat, i) => (
                     <motion.button
                       key={cat.id}
                       initial={{ opacity: 0, y: 16 }}
@@ -262,7 +261,7 @@ const CreatePool = () => {
                           : ""
                       }`}
                     >
-                      <div className="text-[9px] font-mono uppercase tracking-[0.15em] text-primary">Sport</div>
+                      <div className="text-[9px] font-mono uppercase tracking-[0.15em] text-primary">{cat.id === "gaming" ? "Game night" : "Sport"}</div>
                       <div className="font-display font-bold text-lg leading-tight mt-1">{cat.label}</div>
                     </motion.button>
                   ))}
@@ -455,10 +454,9 @@ const CreatePool = () => {
                 </div>
                 <div>
                   <label className="text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground mb-2 block">City</label>
-                  <div className="flex flex-wrap gap-2">
-                    {CITIES.map(c => (
-                      <Pill key={c} active={city === c} onClick={() => setCity(c)}>{c}</Pill>
-                    ))}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Pill active onClick={() => {}}>{city}</Pill>
+                    <span className="text-[10px] text-muted-foreground">More cities soon</span>
                   </div>
                 </div>
                 <div>
@@ -596,7 +594,7 @@ const CreatePool = () => {
                       style={{ color: themeFor(themeId)?.accent }}
                     >
                       <span>{themeFor(themeId)?.emoji}</span>
-                      {CATEGORIES.find(c => c.id === category)?.label}
+                      {LIVE_CATEGORIES.find(c => c.id === category)?.label}
                     </div>
                     <h3 className="font-display font-bold text-2xl mt-1" style={{ color: themeFor(themeId)?.foreground }}>{title}</h3>
                     {description && (

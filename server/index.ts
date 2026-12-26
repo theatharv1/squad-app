@@ -14,6 +14,7 @@ import venueRoutes from "./routes/venues.js";
 import reviewRoutes from "./routes/reviews.js";
 import reportRoutes from "./routes/reports.js";
 import adminRoutes from "./routes/admin.js";
+import categoryRoutes from "./routes/categories.js";
 
 const app = express();
 const httpServer = createServer(app);
@@ -39,6 +40,7 @@ app.use("/api/venues", venueRoutes);
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/categories", categoryRoutes);
 
 // Socket.IO
 setupSocketIO(httpServer);

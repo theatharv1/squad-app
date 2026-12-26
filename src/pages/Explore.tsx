@@ -10,7 +10,8 @@ import {
   Users,
   ChevronRight,
 } from "lucide-react";
-import { CATEGORIES, CITIES } from "@/constants";
+import { CATEGORIES, LIVE_CATEGORIES } from "@/constants";
+import { ComingToBhopal } from "@/components/ComingToBhopal";
 import { getCity } from "@/lib/storage";
 import { usePools } from "@/hooks/usePools";
 import { useSearchUsers, useFollow, useUnfollow } from "@/hooks/useUsers";
@@ -440,7 +441,7 @@ const Explore = () => {
               Browse by vibe
             </h3>
             <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-              {CATEGORIES.length} vibes
+              {LIVE_CATEGORIES.length} live
             </span>
           </motion.div>
 
@@ -448,7 +449,7 @@ const Explore = () => {
             variants={stagger}
             className="grid grid-cols-2 gap-2.5"
           >
-            {CATEGORIES.map((cat) => (
+            {LIVE_CATEGORIES.map((cat) => (
               <motion.button
                 key={cat.id}
                 variants={fadeUp}
@@ -478,40 +479,17 @@ const Explore = () => {
           </motion.div>
         </motion.section>
 
-        {/* ── Section 3: Other Scenes (cities) ──────────────────── */}
+        {/* ── Section 3: Coming to Bhopal (vote) ────────────────── */}
         <motion.section
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: "-40px" }}
           variants={stagger}
-          className="mt-7"
+          className="mt-7 px-4"
         >
-          <motion.div
-            variants={fadeUp}
-            className="px-4 flex items-center justify-between mb-3"
-          >
-            <h3 className="font-display font-bold text-base">Other scenes</h3>
+          <motion.div variants={fadeUp}>
+            <ComingToBhopal />
           </motion.div>
-
-          <div className="overflow-x-auto px-4 scrollbar-hide">
-            <motion.div
-              variants={stagger}
-              initial="hidden"
-              animate="show"
-              className="flex gap-2 pb-1"
-            >
-              {CITIES.filter((c) => c !== city).map((c) => (
-                <motion.button
-                  key={c}
-                  variants={slideIn}
-                  whileTap={{ scale: 0.96 }}
-                  className="shrink-0 px-4 py-2 rounded-full bg-white/[0.04] border border-white/[0.08] text-[11px] font-medium text-foreground/70 hover:border-primary/30 hover:text-primary transition-colors"
-                >
-                  {c}
-                </motion.button>
-              ))}
-            </motion.div>
-          </div>
         </motion.section>
 
         {/* ── Section 4: Active in {city} (hosts) ───────────────── */}

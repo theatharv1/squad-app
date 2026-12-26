@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { CITIES } from "@/constants";
+import { LAUNCH_CITY } from "@/constants";
 import { setCity, setOnboarded } from "@/lib/storage";
 import { useUpdateProfile } from "@/hooks/useUsers";
 import { useAuth } from "@/contexts/AuthContext";
@@ -25,7 +25,7 @@ const slides = [
 
 const Onboarding = () => {
   const [step, setStep] = useState(0);
-  const [selectedCity, setSelectedCity] = useState("Bhopal");
+  const selectedCity = LAUNCH_CITY;
   const navigate = useNavigate();
   const updateProfile = useUpdateProfile();
   const { refreshUser } = useAuth();
@@ -81,30 +81,17 @@ const Onboarding = () => {
                 >
                   <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-primary mb-3">// Step 03</div>
                   <h1 className="text-display-lg">
-                    Pick your <br />
+                    Your <br />
                     <span className="text-gradient-cyan-magenta">scene</span>
                   </h1>
-                  <p className="text-sm text-muted-foreground mt-3 mb-6 font-mono uppercase tracking-wider">where you live</p>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {CITIES.map((c, i) => (
-                      <motion.button
-                        key={c}
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.04 }}
-                        whileTap={{ scale: 0.97 }}
-                        onClick={() => setSelectedCity(c)}
-                        className={`py-4 rounded-2xl font-display font-bold text-sm transition-all ${
-                          selectedCity === c
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-white/[0.04] border border-white/10 text-foreground/80"
-                        }`}
-                        style={selectedCity === c ? { boxShadow: "0 0 24px hsla(73, 100%, 50%, 0.4)" } : undefined}
-                      >
-                        {c}
-                      </motion.button>
-                    ))}
+                  <p className="text-sm text-muted-foreground mt-3 mb-6 font-mono uppercase tracking-wider">where it starts</p>
+                  <div className="py-4 rounded-2xl font-display font-bold text-sm text-center bg-primary text-primary-foreground"
+                    style={{ boxShadow: "0 0 24px hsla(73, 100%, 50%, 0.4)" }}>
+                    {selectedCity}
                   </div>
+                  <p className="text-[11px] text-muted-foreground mt-3">
+                    SQUAD is Bhopal-only for now. Other cities open once Bhopal is busy.
+                  </p>
                 </motion.div>
               )}
             </AnimatePresence>
